@@ -16,9 +16,12 @@ char:  .byte 0, 0 #temporary storage for putchar function
 .section .rodata #read only data
 
 #strings for program information
-string0: .asciz "RISC-V Assembly Division Test\n"
+string0: .asciz "RISC-V Assembly Multiplication and Division Test\n"
 string1: .asciz "Test 0: using hardware division\n"
 string2: .asciz "Test 1: using software division\n"
+string3: .asciz "Test 2: using hardware multiply\n"
+string4: .asciz "Test 3: using software multiply\n"
+string5: .asciz "Test completed\n"
 
 #strings for integer input via the strint function
 input_int_0: .asciz "0"
@@ -46,10 +49,8 @@ la sp, stack_top         #address defined in the data section
 
 main:          #now the fun part begins  
 
-#print some strings to test output
+#print some information about this program
 la s0, string0
-jal putstr
-la s0, string1
 jal putstr
 
 #change number radix to decimal
@@ -62,11 +63,17 @@ li t0, 8         #load t0 register with the new width
 la t1, int_width #load t1 register with the address the width will go to
 sb t0, 0(t1)     #save t0 register (byte) to address t1
 
-li s0,1000
-li s1,3
+la s0, string1
+jal putstr
 
-remu s2, s0, s1  #t0=remainder of the previous division
-divu s0, s0, s1  #s0=s0/t2 (divide s0 by the radix value in t2)
+li s0,256
+li s1,10
+
+jal putint
+jal putline
+
+remu s2, s0, s1  #s2=s0%s1
+divu s0, s0, s1  #s0=s0/s1
 
 jal putint
 jal putline
@@ -77,6 +84,55 @@ jal putline
 la s0, string2
 jal putstr
 
+li a0,256
+li a1,10
+
+mv s0,a0
+jal putint
+jal putline
+
+jal fakedivu
+
+mv s0,a0
+jal putint
+jal putline
+mv s0,a1
+jal putint
+jal putline
+
+la s0, string3
+jal putstr
+
+li s0,256
+li s1,10
+
+jal putint
+jal putline
+
+mul s0, s0, s1  #s0=s0*s1
+
+jal putint
+jal putline
+
+la s0, string4
+jal putstr
+
+li a0,256
+li a1,10
+
+mv s0,a0
+jal putint
+jal putline
+
+jal fakemul
+
+mv s0,a0
+jal putint
+jal putline
+
+la s0, string5
+jal putstr
+
 #Trigger QEMU poweroff via SiFive Test Finisher
 li t0, 0x100000        # Base address of SiFive test device on QEMU virt
 li t1, 0x5555          # FINISHER_PASS value (triggers poweroff with exit code 0)
@@ -85,6 +141,73 @@ sw t1, 0(t0)           # Write 0x5555 to 0x100000
 halt:
 wfi                    # Wait for interrupt (low-power idle)
 j halt                 # Infinite loop
+
+###############################################################################
+# Fake software multiply function to multiply a0 register by a1 register      #
+# This function uses only addition, bitwise AND, and left and right bitshifts #
+###############################################################################
+
+fakemul:
+mv a2,a0
+mv a3,a1
+mv a0,zero
+
+fakemul_loop:
+beq a3, zero, fakemul_end
+
+andi a4,a3,1 #a4=a3&1 (get the low bit)
+beq a4,zero,lowbit_0
+lowbit_1:
+add a0,a0,a2
+lowbit_0:
+
+slli a2,a2,1 #shift left logical once
+srli a3,a3,1 #shift right logical once
+j fakemul_loop
+
+fakemul_end:
+ret
+
+###############################################################################
+# Fake software division function to divide a0 register by a1 register        #
+# a0 is the dividend (the number we will divide into by the divisor)          #
+# a1 is the divisor (see how many times we can subtract this from dividend)   #
+###############################################################################
+
+fakedivu:
+beq a1, zero, fakedivu_end #if divisor is zero, cannot divide
+
+li a5,0 #will become the quotient, init to 0
+li a6,0 #will become the remainder, init to 0
+li a7,1 #set to 1 to be used as counter for register size bits (like 32 or 64)
+
+fakedivu_loop:
+
+slli a5,a5,1 #left shift a5 (quotient) once
+slli a6,a6,1 #left shift a6 (remainder) once
+
+blt a0,zero,signbit_1 #if signbit of a0 is 1 add it to a6
+j signbit_0
+signbit_1:
+addi a6,a6,1
+signbit_0:
+slli a0,a0,1 #left shift a0 (dividend) once
+
+#is remainder big enough to subtract divisor from?
+blt a6,a1,toosmall #branch if a6 is less than a1
+#otherwise a6 is greater than or equal to a1
+sub a6,a6,a1 #subtract a1 from a6
+addi a5,a5,1 #add 1 to quotient
+toosmall:
+
+slli a7,a7,1 #left shift a7 once
+beq a7, zero, fakedivu_end #if all bits have been used, end function
+j fakedivu_loop
+
+fakedivu_end:
+mv a0,a5
+mv a1,a6
+ret
 
 ###############################################################################
 # This putstr function is for a RISC-V bootloader while running from QEMU     #
