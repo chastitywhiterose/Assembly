@@ -40,7 +40,7 @@ NT_2C        = %00000011
 
 
 .enum $0000
-    chr_ram .dsb 2
+	chr_ram .dsb 2
 .ende
 
 

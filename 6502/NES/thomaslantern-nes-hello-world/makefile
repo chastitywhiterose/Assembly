@@ -1,6 +1,8 @@
 asm:
 	vasm6502_oldstyle helloworld.asm -chklabels -nocase -Fbin -o "helloworld.nes"
-run:
+run-Mesen:
+	Mesen helloworld.nes
+run-fceux:
 	fceux helloworld.nes
 run-med:
 	mednafen helloworld.nes
