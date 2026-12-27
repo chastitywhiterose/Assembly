@@ -18,12 +18,12 @@
    xmlns:svg="http://www.w3.org/2000/svg">
   <sodipodi:namedview
      id="namedview7"
-     pagecolor="#000000"
-     bordercolor="#111111"
-     borderopacity="1"
+     pagecolor="#007e00"
+     bordercolor="#11c811"
+     borderopacity="0.8745098"
      inkscape:showpageshadow="0"
-     inkscape:pageopacity="1"
-     inkscape:pagecheckerboard="false"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="true"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="mm"
      showgrid="false"
@@ -43,6 +43,13 @@
      inkscape:label="Layer 1"
      inkscape:groupmode="layer"
      id="layer1">
+    <rect
+       style="fill:#000000;stroke-width:0.264583"
+       id="rect192"
+       width="177.8"
+       height="254"
+       x="0"
+       y="0" />
     <text
        xml:space="preserve"
        style="font-size:4.9389px;font-family:Hack;-inkscape-font-specification:Hack;direction:ltr;text-orientation:upright;fill:#ffffff;stroke-width:0.264583"
